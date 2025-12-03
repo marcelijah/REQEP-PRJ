@@ -6,13 +6,13 @@ import java.util.stream.Collectors;
 
 public class ChargingSessionManager {
 
-    private final LocationManager locationManager;
+    private final ChargingStationManager chargingStationManager;
     private final PricingManager pricingManager;
 
     private final Map<String, ChargingSession> sessionsById = new HashMap<>();
 
-    public ChargingSessionManager(LocationManager locationManager, PricingManager pricingManager) {
-        this.locationManager = locationManager;
+    public ChargingSessionManager(ChargingStationManager chargingStationManager, PricingManager pricingManager) {
+        this.chargingStationManager = chargingStationManager;
         this.pricingManager = pricingManager;
     }
 
@@ -30,7 +30,7 @@ public class ChargingSessionManager {
             throw new IllegalStateException("Insufficient prepaid balance");
         }
 
-        ChargingStation station = locationManager.getStation(stationId)
+        ChargingStation station = chargingStationManager.getStation(stationId)
                 .orElseThrow(() -> new IllegalArgumentException("Station not found"));
 
         Charger charger = station.getChargers().get(chargerId);
@@ -43,7 +43,7 @@ public class ChargingSessionManager {
         }
 
         StationPricing pricing = pricingManager.getPricingForStation(stationId);
-        EnergyPrice energyPrice = pricing.getEnergyPrice(charger.getType())
+        Price energyPrice = pricing.getEnergyPrice(charger.getType())
                 .orElseThrow(() -> new IllegalStateException("No price configured for charger type"));
 
         List<DurationPriceRule> durationRulesSnapshot = pricing.getDurationPriceRulesSnapshot();
@@ -70,7 +70,6 @@ public class ChargingSessionManager {
 
         return session;
     }
-
     /**
      * Session beenden, Verbrauch setzen, Charger wieder frei.
      * (wird später für Invoice benötigt)
@@ -84,7 +83,7 @@ public class ChargingSessionManager {
             throw new IllegalStateException("Session already stopped");
         }
 
-        ChargingStation station = locationManager.getStation(session.getStationId())
+        ChargingStation station = chargingStationManager.getStation(session.getStationId())
                 .orElseThrow(() -> new IllegalArgumentException("Station not found"));
 
         Charger charger = station.getChargers().get(session.getChargerId());
@@ -151,7 +150,7 @@ public class ChargingSessionManager {
      * - Status (free/occupied/out of order)
      */
     public List<StationStatusSummary> getStationStatusDashboard() {
-        return locationManager.getAllStations().stream()
+        return chargingStationManager.getAllStations().stream()
                 .map(station -> {
                     List<String> chargerInfos = station.getChargers().values().stream()
                             .map(c -> c.getChargerId() + ": " + c.getStatus())
@@ -174,7 +173,7 @@ public class ChargingSessionManager {
         Map<String, Long> activeSessionsByStation = getActiveSessions().stream()
                 .collect(Collectors.groupingBy(ChargingSession::getStationId, Collectors.counting()));
 
-        return locationManager.getAllStations().stream()
+        return chargingStationManager.getAllStations().stream()
                 .map(station -> {
                     int totalChargers = station.getChargers().size();
                     int active = activeSessionsByStation.getOrDefault(station.getStationId(), 0L).intValue();

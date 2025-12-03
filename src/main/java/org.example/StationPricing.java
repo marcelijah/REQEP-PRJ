@@ -4,15 +4,15 @@ import java.util.*;
 
 public class StationPricing {
 
-    private final Map<ChargerType, EnergyPrice> energyPrices = new EnumMap<>(ChargerType.class);
+    private final Map<ChargerType, Price> energyPrices = new EnumMap<>(ChargerType.class);
     private List<DurationPriceRule> durationPriceRules = new ArrayList<>();
 
     public void setEnergyPrice(ChargerType type, double pricePerKwh, double pricePerMinute) {
         if (type == null) throw new IllegalArgumentException("type is required");
-        energyPrices.put(type, new EnergyPrice(pricePerKwh, pricePerMinute));
+        energyPrices.put(type, new Price(pricePerKwh, pricePerMinute));
     }
 
-    public Optional<EnergyPrice> getEnergyPrice(ChargerType type) {
+    public Optional<Price> getEnergyPrice(ChargerType type) {
         return Optional.ofNullable(energyPrices.get(type));
     }
 

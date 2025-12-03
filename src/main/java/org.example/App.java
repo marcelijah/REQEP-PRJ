@@ -6,16 +6,14 @@ public class App {
 
     public static void main(String[] args) {
         // Management-Klassen initialisieren
-        UserManager userManager = new UserManager();
-        LocationManager locationManager = new LocationManager();
+        ClientManager clientManager = new ClientManager();
+        ChargingStationManager chargingStationManager = new ChargingStationManager();
         PricingManager pricingManager = new PricingManager();
-        ChargingSessionManager sessionManager = new ChargingSessionManager(locationManager, pricingManager);
+        ChargingSessionManager sessionManager = new ChargingSessionManager(chargingStationManager, pricingManager);
         InvoiceManager invoiceManager = new InvoiceManager();
 
-        // -----------------------------
         // 1. Client anlegen (EPIC C1)
-        // -----------------------------
-        Client client = userManager.createAccount(
+        Client client = clientManager.createAccount(
                 "Arian",
                 "arian@sadeghian.com",
                 "123"
@@ -28,15 +26,13 @@ public class App {
         System.out.println("Prepaid balance: " + client.getPrepaidBalance());
         System.out.println();
 
-        // ------------------------------------------
         // 2. Station + Charger anlegen (EPIC O1)
-        // ------------------------------------------
-        ChargingStation station = locationManager.createStation(
+        ChargingStation station = chargingStationManager.createStation(
                 "City Center",
                 "Main Street 1, 1010 Vienna"
         );
 
-        Charger charger = locationManager.addChargerToStation(
+        Charger charger = chargingStationManager.addChargerToStation(
                 station.getStationId(),
                 "CC-AC-1",
                 ChargerType.AC,
@@ -52,9 +48,7 @@ public class App {
         System.out.println("Charger status: " + charger.getStatus());
         System.out.println();
 
-        // --------------------------------------
         // 3. Preise setzen (EPIC O2, AC-Preise)
-        // --------------------------------------
         pricingManager.updateAcDcPrices(
                 station.getStationId(),
                 ChargerType.AC,
@@ -70,9 +64,8 @@ public class App {
         });
         System.out.println();
 
-        // -------------------------------------------------
         // 4. Ladesession starten & stoppen (C2.2 + O3)
-        // -------------------------------------------------
+
         System.out.println("=== CHARGING SESSION ===");
         System.out.println("Starting session on charger CC-AC-1...");
 
@@ -99,9 +92,8 @@ public class App {
         System.out.println("Duration minutes: " + session.getDurationMinutes());
         System.out.println();
 
-        // -----------------------------------------------
         // 5. Betrag berechnen & Guthaben abbuchen (C3)
-        // -----------------------------------------------
+
         double amount = session.getEnergyKwh() * session.getPricePerKwhAtStart()
                 + session.getDurationMinutes() * session.getPricePerMinuteAtStart();
 
@@ -112,9 +104,8 @@ public class App {
         System.out.println("New prepaid balance: " + client.getPrepaidBalance());
         System.out.println();
 
-        // -----------------------------------------
         // 6. Invoice erzeugen (O4 + C3)
-        // -----------------------------------------
+
         Invoice invoice = invoiceManager.createInvoice(session, amount);
 
         System.out.println("=== INVOICE ===");
@@ -136,9 +127,8 @@ public class App {
         }
         System.out.println();
 
-        // -----------------------------------------
         // 7. Monitoring-Demo (O3)
-        // -----------------------------------------
+
         System.out.println("=== STATION STATUS DASHBOARD ===");
         List<ChargingSessionManager.StationStatusSummary> dashboard =
                 sessionManager.getStationStatusDashboard();

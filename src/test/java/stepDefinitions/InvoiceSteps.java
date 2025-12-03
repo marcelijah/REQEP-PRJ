@@ -11,9 +11,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class InvoiceSteps {
 
-    private LocationManager locationManager = new LocationManager();
+    private ChargingStationManager chargingStationManager = new ChargingStationManager();
     private PricingManager pricingManager = new PricingManager();
-    private ChargingSessionManager sessionManager = new ChargingSessionManager(locationManager, pricingManager);
+    private ChargingSessionManager sessionManager = new ChargingSessionManager(chargingStationManager, pricingManager);
     private InvoiceManager invoiceManager = new InvoiceManager();
 
     private Client client;
@@ -23,6 +23,7 @@ public class InvoiceSteps {
     private Invoice invoice;
     private Exception lastException;
 
+
     @Given("a client with id {string} and prepaid balance {double}")
     public void a_client_with_id_and_prepaid_balance(String clientId, double balance) {
         client = new Client(clientId, "Invoice Client", clientId + "@example.com", "pwd");
@@ -31,8 +32,8 @@ public class InvoiceSteps {
 
     @Given("a station {string} with address {string} and an AC charger {string}")
     public void a_station_with_address_and_an_ac_charger(String name, String address, String chargerId) {
-        station = locationManager.createStation(name, address);
-        charger = locationManager.addChargerToStation(station.getStationId(), chargerId, ChargerType.AC, 11.0);
+        station = chargingStationManager.createStation(name, address);
+        charger = chargingStationManager.addChargerToStation(station.getStationId(), chargerId, ChargerType.AC, 11.0);
     }
 
     @Given("AC price {double} per kWh and {double} per minute is configured for that station")
@@ -45,11 +46,8 @@ public class InvoiceSteps {
         session = sessionManager.startSession(client, station.getStationId(), chargerId);
         session = sessionManager.stopSession(session.getSessionId(), kwh, minutes);
 
-        double amount = session.getEnergyKwh() * session.getPricePerKwhAtStart()
-                + session.getDurationMinutes() * session.getPricePerMinuteAtStart();
-
         try {
-            invoice = invoiceManager.createInvoice(session, amount);
+            invoice = invoiceManager.createInvoice(session);
             lastException = null;
         } catch (Exception e) {
             lastException = e;
@@ -143,4 +141,6 @@ public class InvoiceSteps {
                 .anyMatch(entry -> entry.contains(reason));
         assertTrue(contains, "Change log should contain reason: " + reason);
     }
+
+
 }

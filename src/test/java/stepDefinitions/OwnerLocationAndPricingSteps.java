@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class OwnerLocationAndPricingSteps {
 
-    private LocationManager locationManager;
+    private ChargingStationManager chargingStationManager;
     private PricingManager pricingManager;
     private ChargingSessionManager sessionManager;
 
@@ -21,7 +21,7 @@ public class OwnerLocationAndPricingSteps {
     private Charger lastCharger;
     private Client testClient;
 
-    private List<LocationManager.StationSearchResult> lastSearchResults;
+    private List<ChargingStationManager.StationSearchResult> lastSearchResults;
     private List<ChargingSessionManager.StationStatusSummary> lastStatusDashboard;
     private List<ChargingSessionManager.StationWorkload> lastWorkload;
     private ChargingSession lastSession;
@@ -34,35 +34,35 @@ public class OwnerLocationAndPricingSteps {
 
     @Given("an empty station network")
     public void an_empty_station_network() {
-        locationManager = new LocationManager();
+        chargingStationManager = new ChargingStationManager();
         pricingManager = new PricingManager();
-        sessionManager = new ChargingSessionManager(locationManager, pricingManager);
+        sessionManager = new ChargingSessionManager(chargingStationManager, pricingManager);
     }
 
     // ------------------- O1: Station & Charger -------------------
 
     @When("the owner creates a station {string} at {string}")
     public void the_owner_creates_a_station_at(String name, String address) {
-        lastStation = locationManager.createStation(name, address);
+        lastStation = chargingStationManager.createStation(name, address);
     }
 
     @And("the owner adds a charger {string} of type {string} with power {double} kW to this station")
     public void the_owner_adds_a_charger_of_type_with_power_to_this_station(String chargerId, String type, double power) {
         assertNotNull(lastStation, "Station must exist before adding a charger");
         ChargerType chargerType = ChargerType.valueOf(type);
-        lastCharger = locationManager.addChargerToStation(lastStation.getStationId(), chargerId, chargerType, power);
+        lastCharger = chargingStationManager.addChargerToStation(lastStation.getStationId(), chargerId, chargerType, power);
     }
 
     @Then("the station should be listed with name {string}")
     public void the_station_should_be_listed_with_name(String expectedName) {
-        boolean found = locationManager.getAllStations().stream()
+        boolean found = chargingStationManager.getAllStations().stream()
                 .anyMatch(s -> s.getName().equals(expectedName));
         assertTrue(found, "Station with name " + expectedName + " should be listed");
     }
 
     @Then("the charger {string} should exist with status {string}")
     public void the_charger_should_exist_with_status(String chargerId, String expectedStatus) {
-        Optional<Charger> chargerOpt = locationManager.getCharger(chargerId);
+        Optional<Charger> chargerOpt = chargingStationManager.getCharger(chargerId);
         assertTrue(chargerOpt.isPresent(), "Charger " + chargerId + " should exist");
         Charger charger = chargerOpt.get();
         assertEquals(ChargerStatus.valueOf(expectedStatus), charger.getStatus());
@@ -72,7 +72,7 @@ public class OwnerLocationAndPricingSteps {
 
     @When("a client searches for stations with text {string}")
     public void a_client_searches_for_stations_with_text(String text) {
-        lastSearchResults = locationManager.searchStationsByText(text);
+        lastSearchResults = chargingStationManager.searchStationsByText(text);
     }
 
     @Then("the search results should contain a station named {string}")
@@ -223,7 +223,7 @@ public class OwnerLocationAndPricingSteps {
     public void the_owner_tries_to_add_a_charger_of_type_with_power_k_w_to_this_station(String chargerId, String type, Double power) {
         try {
             ChargerType chargerType = ChargerType.valueOf(type);
-            lastCharger = locationManager.addChargerToStation(lastStation.getStationId(), chargerId, chargerType, power);
+            lastCharger = chargingStationManager.addChargerToStation(lastStation.getStationId(), chargerId, chargerType, power);
             lastLocationException = null;
         } catch (Exception e) {
             lastCharger = null;
@@ -240,8 +240,8 @@ public class OwnerLocationAndPricingSteps {
     public void the_owner_updates_the_station_name_to_and_address_to(String newName, String newAddress) {
         assertNotNull(lastStation, "Station must exist");
         previousStationVersion = lastStation.getVersion();
-        locationManager.updateStation(lastStation.getStationId(), newName, newAddress);
-        lastStation = locationManager.getStation(lastStation.getStationId())
+        chargingStationManager.updateStation(lastStation.getStationId(), newName, newAddress);
+        lastStation = chargingStationManager.getStation(lastStation.getStationId())
                 .orElseThrow(() -> new AssertionError("Updated station not found"));
     }
 
@@ -254,21 +254,21 @@ public class OwnerLocationAndPricingSteps {
     public void the_owner_updates_charger_to_type_power_k_w_and_status(String chargerId, String type, Double power, String status) {
         ChargerType chargerType = ChargerType.valueOf(type);
         ChargerStatus chargerStatus = ChargerStatus.valueOf(status);
-        locationManager.updateCharger(chargerId, chargerType, power, chargerStatus);
-        lastCharger = locationManager.getCharger(chargerId)
+        chargingStationManager.updateCharger(chargerId, chargerType, power, chargerStatus);
+        lastCharger = chargingStationManager.getCharger(chargerId)
                 .orElseThrow(() -> new AssertionError("Updated charger not found"));
     }
 
     @When("the owner deletes this station and no active sessions exist")
     public void the_owner_deletes_this_station_and_no_active_sessions_exist() {
         assertNotNull(lastStation, "Station must exist");
-        boolean deleted = locationManager.deleteStation(lastStation.getStationId());
+        boolean deleted = chargingStationManager.deleteStation(lastStation.getStationId());
         assertTrue(deleted, "Station should be deleted when no active sessions exist");
     }
 
     @Then("the station should be removed from the overview")
     public void the_station_should_be_removed_from_the_overview() {
-        boolean stillThere = locationManager.getAllStations().stream()
+        boolean stillThere = chargingStationManager.getAllStations().stream()
                 .anyMatch(s -> s.getStationId().equals(lastStation.getStationId()));
         assertFalse(stillThere, "Station should not be listed anymore");
     }
@@ -276,7 +276,7 @@ public class OwnerLocationAndPricingSteps {
     @When("the owner tries to delete this station")
     public void the_owner_tries_to_delete_this_station() {
         try {
-            boolean deleted = locationManager.deleteStation(lastStation.getStationId());
+            boolean deleted = chargingStationManager.deleteStation(lastStation.getStationId());
             if (deleted) {
                 lastLocationException = null;
             }
@@ -290,7 +290,7 @@ public class OwnerLocationAndPricingSteps {
         if (lastLocationException != null) {
             return;
         }
-        boolean stillThere = locationManager.getAllStations().stream()
+        boolean stillThere = chargingStationManager.getAllStations().stream()
                 .anyMatch(s -> s.getStationId().equals(lastStation.getStationId()));
         assertTrue(stillThere, "Station should still exist when active sessions are present");
     }
@@ -298,7 +298,7 @@ public class OwnerLocationAndPricingSteps {
 
     @When("the owner deletes the charger {string} without active sessions")
     public void the_owner_deletes_the_charger_without_active_sessions(String chargerId) {
-        boolean deleted = locationManager.deleteCharger(chargerId);
+        boolean deleted = chargingStationManager.deleteCharger(chargerId);
         assertTrue(deleted, "Charger should be deleted when no active sessions exist");
     }
 
@@ -306,7 +306,7 @@ public class OwnerLocationAndPricingSteps {
     @When("the owner tries to delete the charger {string}")
     public void the_owner_tries_to_delete_the_charger(String chargerId) {
         try {
-            locationManager.deleteCharger(chargerId);
+            chargingStationManager.deleteCharger(chargerId);
             lastException = null;
         } catch (Exception e) {
             lastException = e;
@@ -320,7 +320,7 @@ public class OwnerLocationAndPricingSteps {
 
     @Then("the charger {string} should no longer exist")
     public void the_charger_should_no_longer_exist(String chargerId) {
-        boolean stillThere = locationManager.getCharger(chargerId).isPresent();
+        boolean stillThere = chargingStationManager.getCharger(chargerId).isPresent();
         assertFalse(stillThere, "Charger should not exist anymore");
     }
 
@@ -329,7 +329,7 @@ public class OwnerLocationAndPricingSteps {
 
     @When("the owner requests information for charger {string}")
     public void the_owner_requests_information_for_charger(String chargerId) {
-        lastCharger = locationManager.getCharger(chargerId)
+        lastCharger = chargingStationManager.getCharger(chargerId)
                 .orElseThrow(() -> new AssertionError("Charger not found: " + chargerId));
     }
 
@@ -344,7 +344,7 @@ public class OwnerLocationAndPricingSteps {
 
     @When("the owner requests information for station {string}")
     public void the_owner_requests_information_for_station(String stationName) {
-        lastStation = locationManager.getAllStations().stream()
+        lastStation = chargingStationManager.getAllStations().stream()
                 .filter(s -> s.getName().equals(stationName))
                 .findFirst()
                 .orElseThrow(() -> new AssertionError("Station not found: " + stationName));
@@ -369,9 +369,9 @@ public class OwnerLocationAndPricingSteps {
     @Given("the charger {string} has active sessions")
     public void the_charger_has_active_sessions(String chargerId) {
         // Flag im LocationManager setzen, statt echte Session zu starten
-        locationManager.markChargerHasActiveSessions(chargerId, true);
+        chargingStationManager.markChargerHasActiveSessions(chargerId, true);
 
-        lastCharger = locationManager.getCharger(chargerId)
+        lastCharger = chargingStationManager.getCharger(chargerId)
                 .orElseThrow(() -> new AssertionError("Charger not found: " + chargerId));
     }
 

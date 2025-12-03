@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-public class UserManager {
+public class ClientManager {
 
     private final Map<String, Client> clientsById = new HashMap<>();
     private final Map<String, String> clientIdByEmail = new HashMap<>();
@@ -39,12 +39,11 @@ public class UserManager {
         // simple unique ID, can be replaced with sequence, etc.
         return "C-" + UUID.randomUUID();
     }
-
     /**
      * US-C1.2: Login
      * - Correct credentials grant access
      * - Wrong ones show an error (hier boolean, fÃ¼rs UI kannst du Fehlermeldung bauen)
-     */
+     **/
     public boolean login(String email, String password) {
         if (!clientIdByEmail.containsKey(email)) {
             return false;
@@ -117,3 +116,5 @@ public class UserManager {
         return false;
     }
 }
+
+
