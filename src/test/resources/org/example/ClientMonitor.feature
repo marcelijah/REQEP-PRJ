@@ -2,9 +2,11 @@ Feature: C2 - Client monitors charging stations
   As a client, I want to see all available charging stations and their real-time status
   so that I can choose the best location to charge my vehicle.
 
+  Background:
+    Given an empty station network
+
   # US-C2.1: Search Charging Stations
   Scenario: Search charging stations by location text and see type and status
-    Given an empty station network
     And the owner creates a station "Airport" at "Airport Road 10"
     And the owner adds a charger "AP-AC-1" of type "AC" with power 11.0 kW to this station
     And the owner adds a charger "AP-DC-1" of type "DC" with power 50.0 kW to this station
@@ -14,14 +16,12 @@ Feature: C2 - Client monitors charging stations
     And the search results should show charger "AP-DC-1" with type "DC" and its current status
 
   Scenario: Search charging stations with no matching location
-    Given an empty station network
     And the owner creates a station "City Center" at "Main Street 1"
     When a client searches for stations with text "Harbor"
     Then no stations should be returned
 
   # US-C2.2: Start Charging Session
   Scenario: Start a charging session when prepaid balance is sufficient
-    Given an empty station network
     And the owner creates a station "City Center" at "Main Street 1"
     And the owner adds a charger "CH-1" of type "AC" with power 11.0 kW to this station
     And the owner sets AC price to 0.5 per kWh and 0.1 per minute for this station
@@ -32,7 +32,6 @@ Feature: C2 - Client monitors charging stations
     And the session should store the charging mode as "AC"
 
   Scenario: Do not start charging session when prepaid balance is insufficient
-    Given an empty station network
     And the owner creates a station "Low Balance Station" at "Low Street 1"
     And the owner adds a charger "LB-AC-1" of type "AC" with power 11.0 kW to this station
     And the owner sets AC price to 0.5 per kWh and 0.1 per minute for this station

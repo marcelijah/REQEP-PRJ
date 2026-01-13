@@ -5,7 +5,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-public class UserManager {
+public class ClientManager {
 
     private final Map<String, Client> clientsById = new HashMap<>();
     private final Map<String, String> clientIdByEmail = new HashMap<>();

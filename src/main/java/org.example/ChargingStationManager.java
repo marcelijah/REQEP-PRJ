@@ -3,7 +3,7 @@ package org.example;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class LocationManager {
+public class ChargingStationManager {
 
     private final Map<String, ChargingStation> stationsById = new HashMap<>();
     private final Set<String> chargerIds = new HashSet<>();

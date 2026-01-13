@@ -86,4 +86,16 @@ public class InvoiceManager {
                 + " amount " + invoice.getAmount();
         return content.getBytes();
     }
+
+    public double calculateAmount(ChargingSession session) {
+        return session.getEnergyKwh() * session.getPricePerKwhAtStart()
+                + session.getDurationMinutes() * session.getPricePerMinuteAtStart();
+    }
+
+    public Invoice createInvoice(ChargingSession session) {
+        double amount = calculateAmount(session);
+        return createInvoice(session, amount);
+    }
+
+
 }

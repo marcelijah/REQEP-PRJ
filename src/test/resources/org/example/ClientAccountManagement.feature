@@ -4,11 +4,19 @@ Feature: C1 - Client Account Management
   so that I can securely access and maintain my user profile.
 
   # US-C1.1: Create Account
-  Scenario: Create a new client account with all required fields
-    Given a client with name "Alice" and email "alice@example.com" and password "secret"
+  Scenario Outline: Create a new client account with all required fields
+    Given a client with name "<name>" and email "<email>" and password "<password>"
     When the client creates an account
     Then the account is created with a unique customer id
-    And the account can be retrieved by email "alice@example.com"
+    And the account can be retrieved by email "<email>"
+
+    Examples:
+      | name  | email               | password   |
+      | Alice | alice@example.com   | secret123  |
+      | Bob   | bob@example.com     | secret123  |
+      | Carol | carol@example.com   | secret123  |
+      | David | david@example.com   | secret123  |
+      | Emma  | emma@example.com    | secret123  |
 
   Scenario: Fail to create an account when required fields are missing
     Given a client with name "" and email "invalid@example.com" and password "secret"
